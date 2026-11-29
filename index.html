@@ -951,7 +951,7 @@ function nomCat(v) { let [a, b] = v.fr.split(" · ");
   if (v.groupe === "Parachas jumelées") return PAR_HE && v.he ? v.he : parN(a);
   LG.termes.forEach(([x, y]) => { a = a.replace(new RegExp(x, "g"), y); }); return b ? a + " · " + parN(b) : a; }
 { let g = null, livre = null;
-  D.index.forEach((p, i) => { if (p.livre !== livre) { livre = p.livre; g = document.createElement("optgroup"); g.label = PAR_N[i]; sel.appendChild(g); }
+  D.index.forEach((p, i) => { if (p.livre !== livre) { livre = p.livre; g = document.createElement("optgroup"); g.label = PAR_HE ? "ספר " + p.livre : PAR_N[i]; sel.appendChild(g); }
     const o = el("option", null, PAR_HE ? p.par : p.par + " · " + PAR_N[i]); o.value = i; g.appendChild(o); }); }
 sel.addEventListener("change", () => aller(D.index[+sel.value].col - 1));
 majMontees();
@@ -971,7 +971,7 @@ majMontees();
       if (id) b.addEventListener("click", () => { cat = id; dessiner(); }); cats.appendChild(b); });
     if (cat === "shabbat" || cat === "semaine") {
       let livre = null;
-      D.index.forEach((p, i) => { if (p.livre !== livre) { livre = p.livre; liste.appendChild(elt("h3", null, PAR_N[i])); }
+      D.index.forEach((p, i) => { if (p.livre !== livre) { livre = p.livre; liste.appendChild(elt("h3", null, PAR_HE ? "ספר " + p.livre : PAR_N[i])); }
         bouton2(PAR_N[i], PAR_HE ? "" : p.par, lecture === cat && i === +sel.value, () => ouvrirLecture((cat === "shabbat" ? "P" : "S") + i)); });
     }
     // fêtes, lectures particulières, parachas jumelées : par rubrique, dans l'ordre de l'année (à partir de septembre)
