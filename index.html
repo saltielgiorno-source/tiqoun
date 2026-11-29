@@ -302,6 +302,8 @@ body.policeB .aIns { --halo: 0.9px; }
 
 header, #bandeauT { font-family: var(--police-ui); }
 </style>
+<style id="toucherHe">#bulle.rachiSeul > :first-child, #bulle.rachiSeul .rT { display: none; } #bulle.rachiSeul .rachi { margin-top: 0; border-top: 0; padding-top: 0; }</style>
+<style id="pasFlott">#flott .pasF { display: none; width: auto; min-width: 38px; padding: 0 12px; border-radius: 19px; font-size: 14px; } body.nu.pasVu #flott .pasF { display: grid; }</style>
 <style id="nuitOr">
 /* 26/11 : « Nuit et or » (identite\livraison_demo\couleurs\couleurs_nuit_et_or.json) — remplace les valeurs précédentes */
 :root { --fond: #fbf8f1; --encre: #1a1a1a; --gris: #8a8275; --accent: #8C5E0A; --surface: #ffffff; --panneau: #fffdf7; --trait: #cfc5b2; --point-gouttiere: #b07a12; --nombre: #1d5fa8; --teamim-diff: #b03a2e; --bande-semblables: #e8e4da; --lettres-muettes: #7d776c; --montee: #3d5a73; --surligne: #f3e2b8; --bandeau: #11233D; }
@@ -436,6 +438,8 @@ body.aidesOuv #sonBarre, body.aidesOuv #flott, body.demOuv #sonBarre, body.demOu
 <div id="flott">
   <button id="eclipse" type="button" data-ta="masquer" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <button id="plein" type="button" data-ta="plein_ecran" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button id="precF" class="pasF" type="button" data-ta="col_prec" data-t="prec_c"></button>
+  <button id="suivF" class="pasF" type="button" data-ta="col_suiv" data-t="suiv_c"></button>
 </div>
 <main><div id="feuille"><div id="pageP" class="page ponctue"></div><div id="pageL" class="page lettres cachee" aria-hidden="true"></div></div>
 <p class="indice" data-t="indice"></p>
@@ -982,6 +986,13 @@ majMontees();
   C.addEventListener("click", (e) => { if (e.target === C) C.hidden = true; });
   window.majTitreChoix = titre; }
 document.getElementById("prec").addEventListener("click", () => pas(-1));
+document.getElementById("precF").addEventListener("click", () => pas(-1)); document.getElementById("suivF").addEventListener("click", () => pas(1));
+(() => { let tp = null; const ZONE = 96;   // bas de l'écran, en px
+  const montrer = () => { document.body.classList.add("pasVu"); clearTimeout(tp); tp = setTimeout(() => document.body.classList.remove("pasVu"), 4000); };
+  document.addEventListener("click", (e) => { if (!document.body.classList.contains("nu")) return;
+    if (e.target.closest("#flott")) { if (e.target.closest(".pasF")) montrer(); return; }
+    if (e.target.closest("#sonBarre, #bulle, #bulleA")) return;
+    if (e.clientY > innerHeight - ZONE && !document.body.classList.contains("pasVu")) { montrer(); e.stopPropagation(); e.preventDefault(); } }, true); })();
 document.getElementById("suiv").addEventListener("click", () => pas(1));
 document.getElementById("bascule").addEventListener("click", basculer);
 // traduction au toucher : bulle du mot, bandeau du verset
@@ -1006,6 +1017,10 @@ function ouvrirBulle(w) { const k = w._t[0], v = TRAD.v[k]; let r = w._t[1]; mot
   bulle.firstElementChild.textContent = texteG.replace(/^[«\s]+|[\s.,;:!?»]+$/g, "") || (v.notes && v.notes[r]) || "—";
   // 21/11, 22 h 39 : mention « non relue » retirée (« Publier sans aucune mention », décision de l'auteur)
   rachiPoser(k, [w._t[1]].concat(groupe));
+  if (langue === "he") {   // 29/11 : en hébreu, Rachi seul, déplié ; un mot sans Rachi n'ouvre rien
+    if (!rachiZ.childElementCount) { fermerBulle(); return; }
+    bulle.classList.add("rachiSeul"); const t = rachiZ.querySelector(".rT"); if (t && !rachiZ.classList.contains("ouvert")) t.click();
+    bulle.classList.add("vu"); placerBulle(); motT._r = r; return; }
   bulle.classList.add("vu"); placerBulle();
   motT._r = r; if (document.body.classList.contains("bt")) ouvrirBandeau(k, r); }
 function basEcran() { const b = document.getElementById("sonBarre"); if (!b) return innerHeight; const r = b.getBoundingClientRect();
