@@ -1309,10 +1309,15 @@ Object.assign(SHAL_TX, {"aides_titre": {"fr": "Les aides à la lecture", "en": "
       AIDES_V.filter(a => a[0] === g).forEach(([, num, f, n]) => { const b = document.createElement("button"); b.type = "button"; b.className = "ligneA";
         const vg = document.createElement("span"); vg.className = "vig"; vg.textContent = "▶"; vg.setAttribute("aria-hidden", "true");   // vignette légère (24 vidéos chargées d'un coup alourdissaient le téléphone)
         const t = document.createElement("span"); t.textContent = nomA(n); b.append(vg, t);
-        b.addEventListener("click", () => jouer(f, nomA(n))); L.appendChild(b); }); }); }
+        b.addEventListener("click", () => jouer(f, nomA(n))); L.appendChild(b); }); });
+    if (langue === "fr") { const h = document.createElement("h3"); h.textContent = "Guide complet"; L.appendChild(h);   // 30/11 : le guide n'existe qu'en français
+      const b = document.createElement("button"); b.type = "button"; b.className = "ligneA"; const vg = document.createElement("span"); vg.className = "vig"; vg.textContent = "▶"; vg.setAttribute("aria-hidden", "true");
+      const t = document.createElement("span"); t.textContent = "Voir tout le guide (6 min)"; b.append(vg, t);
+      b.addEventListener("click", () => { V.querySelector(".nom").textContent = "Guide des aides"; V.querySelector(".ferme").setAttribute("aria-label", T2("fermer"));
+        vid.loop = false; vid.controls = true; vid.src = RACINE + "guide_des_aides_fr.mp4"; V.hidden = false; vid.play().catch(() => {}); vid.onerror = () => { annoncer(T2("video_absente")); fermerV(); }; }); L.appendChild(b); } }
   function jouer(f, nom) { V.querySelector(".nom").textContent = nom; V.querySelector(".ferme").setAttribute("aria-label", T2("fermer"));
     vid.src = url(f, vert()); V.hidden = false; vid.play().catch(() => {}); vid.onerror = () => { annoncer(T2("video_absente")); fermerV(); }; }
-  function fermerV() { vid.pause(); vid.removeAttribute("src"); vid.load(); V.hidden = true; }
+  function fermerV() { vid.pause(); vid.removeAttribute("src"); vid.load(); V.hidden = true; vid.loop = true; vid.controls = false; }
   const etat = () => document.body.classList.toggle("aidesOuv", !F.hidden || !V.hidden);
   new MutationObserver(etat).observe(F, { attributes: true }); new MutationObserver(etat).observe(V, { attributes: true });
   B.addEventListener("click", e => { e.stopPropagation(); remplir(); F.hidden = false; });
