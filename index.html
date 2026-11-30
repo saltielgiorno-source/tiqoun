@@ -1298,7 +1298,7 @@ Object.assign(SHAL_TX, {"aides_titre": {"fr": "Les aides à la lecture", "en": "
   const nomA = n => (n.sef ? n[ashk() ? "ashk" : "sef"] : n)[langue] || (n.sef ? n[ashk() ? "ashk" : "sef"] : n).fr;
   const fich = f => typeof f === "string" ? f : f[ashk() ? "ashk" : "sef"];
   const vert = () => matchMedia("(orientation: portrait)").matches;
-  const url = (f, v) => RACINE + fich(f) + (v ? "_v" : "") + ".mp4";
+  const url = (f, v) => RACINE + fich(f) + (v ? "_v" : "") + (langue === "he" || langue === "en" ? "_" + langue : "") + ".mp4";
   function remplir() { F.querySelector("h2").textContent = T2("aides_titre"); F.querySelector(".sous").textContent = T2("aides_sous");
     F.querySelector(".ferme").setAttribute("aria-label", T2("fermer")); const L = F.querySelector(".listeA"); L.textContent = "";
     Object.keys(AIDES_G).forEach(g => { const h = document.createElement("h3"); h.textContent = AIDES_G[g][langue] || AIDES_G[g].fr; L.appendChild(h);
