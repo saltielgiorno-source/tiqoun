@@ -1164,8 +1164,8 @@ function rachiGlose(g) { const d = el("div", "rG"), L = langue;
   let h;
   if (L === "he") h = `<span class="hb"><b>${aEsc(g.t)}</b> ${rSur(g.he)}</span>`;
   else if (L === "en") h = `<span>${rSur(g.en)}</span>`;
-  else if (L === "fr") h = `<span class="tete">${aEsc(g.fr[0])}</span> · <span class="heb">${aEsc(g.t)}</span><br><span>${rSur(g.fr[1])}</span>`;
-  else h = `<span class="heb tete">${aEsc(g.t)}</span><br><span>${rSur(g[L] || g.fr[1])}</span>`;
+  else if (L === "fr") h = (g.fr[0] || g.t ? `<span class="tete">${aEsc(g.fr[0])}</span>${g.fr[0] && g.t ? " · " : ""}<span class="heb">${aEsc(g.t)}</span><br>` : "") + `<span>${rSur(g.fr[1])}</span>`;
+  else h = (g.t ? `<span class="heb tete">${aEsc(g.t)}</span><br>` : "") + `<span>${rSur(g[L] || g.fr[1])}</span>`;
   d.innerHTML = h; const bt = el("div", "bt"), heb = el("div", "hbz"), sf = el("div", "sfz");
   if (L !== "he") { const b = elt("button", null, T("rachi_hebreu")); b.addEventListener("click", e => { e.stopPropagation();
       heb.innerHTML = heb.innerHTML ? "" : `<span class="hb"><b>${aEsc(g.t)}</b> ${rSur(g.he)}</span>`; placerBulle(); }); bt.appendChild(b); }
