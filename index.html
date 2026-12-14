@@ -314,6 +314,7 @@ header, #bandeauT { font-family: var(--police-ui); }
 #haft .hTete .ferme { position: absolute; top: 8px; inset-inline-end: 8px; width: 34px; height: 34px; padding: 0; border-radius: 50%; }
 #haft .haftT { direction: rtl; font-feature-settings: "ss01"; text-align: justify; line-height: 2.05; padding: 10px 16px 60px; max-width: 46em; margin: 0 auto; }
 #haft .haftT p { margin: 0 0 0.6em; }
+#haft .hNote { font: 13px/1.4 var(--police-ui, system-ui, sans-serif); color: var(--gris); text-align: start; direction: ltr; unicode-bidi: plaintext; margin: 0.4em 0 0.2em; }
 #haft .haftT .nv { margin: 0 0.06em 0 0.22em; }
 #haft .haftT .nv.ch { margin: 0 0.1em 0 0.3em; }
 #haft .haftT .pqH { color: inherit; }
@@ -465,18 +466,18 @@ body.aidesOuv #sonBarre, body.aidesOuv #flott, body.demOuv #sonBarre, body.demOu
 <script>
 // interface en plusieurs langues (20/11) : un fichier par langue dans langues/, injecté ici ; le français sert de repli
 // ---- 14/12 : haftarot (texte MAM marqué comme la Torah ; liste de hebcal, PROVISOIRE, à confronter au livre de l'auteur) ----
-const HTX = { fr: { haftara: "Haftara", de: "Haftara de {p}", lecture: "Haftara de la lecture ouverte", sef: "Rite séfarade", ash: "Rite ashkénaze", charge: "Chargement…", sous: "Parachas, fêtes, jeûnes", indispo: "Texte des haftarot indisponible" },
-  en: { haftara: "Haftarah", de: "Haftarah of {p}", lecture: "Haftarah of the open reading", sef: "Sephardic rite", ash: "Ashkenazic rite", charge: "Loading…", sous: "Parashot, festivals, fasts", indispo: "Haftarot text unavailable" },
-  es: { haftara: "Haftará", de: "Haftará de {p}", lecture: "Haftará de la lectura abierta", sef: "Rito sefardí", ash: "Rito asquenazí", charge: "Cargando…", sous: "Parashot, fiestas, ayunos", indispo: "Texto de las haftarot no disponible" },
-  ru: { haftara: "Ѓафтара", de: "Ѓафтара {p}", lecture: "Ѓафтара открытого чтения", sef: "Сефардский обряд", ash: "Ашкеназский обряд", charge: "Загрузка…", sous: "Недельные главы, праздники, посты", indispo: "Текст ѓафтарот недоступен" },
-  he: { haftara: "הפטרה", de: "הפטרת {p}", lecture: "הפטרת הקריאה הפתוחה", sef: "נוסח ספרד", ash: "נוסח אשכנז", charge: "טוען…", sous: "פרשות, מועדים, תעניות", indispo: "נוסח ההפטרות אינו זמין" } };
+const HTX = { fr: { haftara: "Haftara", de: "Haftara de {p}", lecture: "Haftara de la lecture ouverte", sef: "Rite séfarade", ash: "Rite ashkénaze", charge: "Chargement…", sous: "Parachas, fêtes, jeûnes", habituel: "Lecture du livre", rep: "On relit le verset précédent, pour finir sur une parole de consolation (Simanim).", indispo: "Texte des haftarot indisponible" },
+  en: { haftara: "Haftarah", de: "Haftarah of {p}", lecture: "Haftarah of the open reading", sef: "Sephardic rite", ash: "Ashkenazic rite", habituel: "As printed", rep: "The previous verse is read again, to end on words of comfort (Simanim).", charge: "Loading…", sous: "Parashot, festivals, fasts", indispo: "Haftarot text unavailable" },
+  es: { haftara: "Haftará", de: "Haftará de {p}", lecture: "Haftará de la lectura abierta", sef: "Rito sefardí", ash: "Rito asquenazí", habituel: "Según el libro", rep: "Se vuelve a leer el versículo anterior, para terminar con palabras de consuelo (Simanim).", charge: "Cargando…", sous: "Parashot, fiestas, ayunos", indispo: "Texto de las haftarot no disponible" },
+  ru: { haftara: "Ѓафтара", de: "Ѓафтара {p}", lecture: "Ѓафтара открытого чтения", sef: "Сефардский обряд", ash: "Ашкеназский обряд", habituel: "Как в книге", rep: "Предыдущий стих читают повторно, чтобы закончить словами утешения (Simanim).", charge: "Загрузка…", sous: "Недельные главы, праздники, посты", indispo: "Текст ѓафтарот недоступен" },
+  he: { haftara: "הפטרה", de: "הפטרת {p}", lecture: "הפטרת הקריאה הפתוחה", sef: "נוסח ספרד", ash: "נוסח אשכנז", habituel: "כמו בספר", rep: "וכופלים פסוק שלפניו לסיים בטוב.", charge: "טוען…", sous: "פרשות, מועדים, תעניות", indispo: "נוסח ההפטרות אינו זמין" } };
 function HT(k, v) { let s = (HTX[langue] || HTX.fr)[k] ?? HTX.fr[k]; if (v) for (const c in v) s = s.split("{" + c + "}").join(v[c]); return s; }
 const HLIV = { fr: ["Josué", "Juges", "I Samuel", "II Samuel", "I Rois", "II Rois", "Isaïe", "Jérémie", "Ézéchiel", "Osée", "Joël", "Amos", "Abdias", "Jonas", "Michée", "Nahoum", "Habaqouq", "Tsefania", "Ḥaggaï", "Zacharie", "Malachie"],
   en: ["Joshua", "Judges", "I Samuel", "II Samuel", "I Kings", "II Kings", "Isaiah", "Jeremiah", "Ezekiel", "Hosea", "Joel", "Amos", "Obadiah", "Jonah", "Micah", "Nahum", "Habakkuk", "Zephaniah", "Haggai", "Zechariah", "Malachi"],
   es: ["Josué", "Jueces", "I Samuel", "II Samuel", "I Reyes", "II Reyes", "Isaías", "Jeremías", "Ezequiel", "Oseas", "Joel", "Amós", "Abdías", "Jonás", "Miqueas", "Nahúm", "Habacuc", "Sofonías", "Hageo", "Zacarías", "Malaquías"],
   ru: ["Иисус Навин", "Судьи", "1 Самуила", "2 Самуила", "1 Царей", "2 Царей", "Исаия", "Иеремия", "Иезекииль", "Осия", "Иоиль", "Амос", "Авдий", "Иона", "Михей", "Наум", "Аввакум", "Софония", "Аггей", "Захария", "Малахия"],
   he: ["יהושע", "שופטים", "שמואל א", "שמואל ב", "מלכים א", "מלכים ב", "ישעיהו", "ירמיהו", "יחזקאל", "הושע", "יואל", "עמוס", "עובדיה", "יונה", "מיכה", "נחום", "חבקוק", "צפניה", "חגי", "זכריה", "מלאכי"] };
-let HAFT = null, haftK = null, haftRite = null;
+let HAFT = null, haftK = null, haftRite = null, haftOpt = -1;
 function haftCharger() { if (!HAFT) HAFT = fetch("trad/haftarot.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { HAFT = null; throw e; }); return HAFT; }
 function haftNom(H, k) { const e = H.h[k];
   if (e.k === "p") return HT("de", { p: PAR_HE ? D.index[e.i].par : PAR_N[e.i] });
@@ -485,23 +486,26 @@ function haftNom(H, k) { const e = H.h[k];
 function haftHe(H, k) { const e = H.h[k]; return e.k === "p" ? D.index[e.i].par : e.k === "x" ? LECT.cat[e.id].he : e.he; }
 function haftRef(parts) { const N = HLIV[langue] || HLIV.fr, he = langue === "he";
   const f = (c, v) => he ? hebN(c) + "," + hebN(v) : c + "," + v;
-  return parts.map(([n, b, e]) => { const [c0, v0] = b.split(":").map(Number), [c1, v1] = e.split(":").map(Number);
+  return parts.filter(x => x[3] !== "rep").map(([n, b, e]) => { const [c0, v0] = b.split(":").map(Number), [c1, v1] = e.split(":").map(Number);
     return N[n - 6] + " " + (b === e ? f(c0, v0) : c0 === c1 ? f(c0, v0) + "–" + (he ? hebN(v1) : v1) : f(c0, v0) + " – " + f(c1, v1)); }).join(" ; "); }
 function haftRiteDe() { return haftRite || (rite === "ashkenaze" ? "a" : "s"); }
 async function haftOuvrir(k) { let H; try { H = await haftCharger(); } catch (e) { annoncer(HT("indispo")); return; }
-  haftK = k; const e = H.h[k], r = haftRiteDe(), parts = H.p[e[r]];
+  if (haftK !== k) haftOpt = -1; haftK = k; const e = H.h[k], r = haftRiteDe(), O = (e.opt && e.opt[r]) || [], parts = H.p[O[haftOpt] ? O[haftOpt].p : e[r]];
   let B = document.getElementById("haft"); if (!B) { B = el("div"); B.id = "haft"; document.body.appendChild(B); }
   B.textContent = ""; B.hidden = false;
   const t = el("div", "hTete"), h2 = elt("h2", null, haftNom(H, k)); t.appendChild(h2);
   if (langue !== "he") { const s = elt("div", "hHe", haftHe(H, k)); s.style.cssText = "font-family:TiqounQere,serif;font-size:1.1em;direction:rtl"; t.appendChild(s); }
   t.appendChild(elt("div", "hRef", haftRef(parts)));
   if (e.a !== e.s) { const R = el("div", "hRite"); [["s", "sef"], ["a", "ash"]].forEach(([x, n]) => { const b = elt("button", null, HT(n)); b.type = "button"; b.setAttribute("aria-pressed", x === r);
-      b.addEventListener("click", () => { haftRite = x; haftOuvrir(k); }); R.appendChild(b); }); t.appendChild(R); }
+      b.addEventListener("click", () => { haftRite = x; haftOpt = -1; haftOuvrir(k); }); R.appendChild(b); }); t.appendChild(R); }
+  if (O.length) { const R = el("div", "hRite"); [[-1, HT("habituel")], ...O.map((o, i) => [i, o[langue] || o.fr])].forEach(([i, n]) => { const b = elt("button", null, n); b.type = "button"; b.setAttribute("aria-pressed", i === haftOpt);
+      b.addEventListener("click", () => { haftOpt = i; haftOuvrir(k); }); R.appendChild(b); }); t.appendChild(R); }
   const f = elt("button", "ferme", "✕"); f.type = "button"; f.setAttribute("aria-label", T("fermer") || "×"); f.addEventListener("click", () => { B.hidden = true; }); t.appendChild(f);
   B.appendChild(t);
   const T0 = el("div", "haftT"), cs = getComputedStyle(pageP); T0.style.fontFamily = cs.fontFamily; T0.style.fontSize = Math.max(parseFloat(cs.fontSize), 22) + "px";
   const mL = modeL; modeL = false;
-  parts.forEach(([n, b, e2]) => { const [c0, v0] = b.split(":").map(Number), [c1, v1] = e2.split(":").map(Number), P = el("p");
+  parts.forEach(([n, b, e2, note]) => { const [c0, v0] = b.split(":").map(Number), [c1, v1] = e2.split(":").map(Number), P = el("p");
+    if (note === "rep") T0.appendChild(elt("div", "hNote", HT("rep")));
     let premier = true;
     for (let c = c0; c <= c1; c++) for (let v = (c === c0 ? v0 : 1); ; v++) { if (c === c1 && v > v1) break; const J = H.v[n + ":" + c + ":" + v]; if (!J) break;
       if (premier || v === 1) { const ch = el("span", "nv ch"); ch.appendChild(elt("b", null, hebN(c))); P.appendChild(ch); }
