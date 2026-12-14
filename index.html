@@ -610,12 +610,12 @@ function jeton(s) {
   } else w.appendChild(txt(s));
   if (pq) { w.classList.add("apq"); w.insertBefore(elt("span", "pq", "\uE010"), w.firstChild); }
   if (pqe) { w.classList.add("apq"); w.appendChild(elt("span", "pq pqe", "\uE010")); }
-  if (modeL) cacherSofPasouq(w);   // 14/12 (auteur, 6 h 42) : sof pasouq invisible dans la vue lettres seules, toutes polices ; la chasse est gardée
+  if (modeL) cacherSofPasouq(w);   // 14/12 (auteur, 6 h 42) : sof pasouq invisible dans la vue lettres seules, toutes polices ; la chasse est gardée ; maqaf aussi (10 h 12)
   return [w, v];
 }
 function cacherSofPasouq(e) {
-  const W = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), N = []; let n; while ((n = W.nextNode())) if (n.data.includes("\u05C3")) N.push(n);
-  N.forEach(t => { const f = document.createDocumentFragment(); t.data.split(/(\u05C3)/).forEach(x => { if (!x) return; if (x === "\u05C3") { const s = document.createElement("span"); s.className = "spL"; s.textContent = x; f.appendChild(s); } else f.appendChild(document.createTextNode(x)); }); t.replaceWith(f); });
+  const W = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), N = []; let n; while ((n = W.nextNode())) if (/[\u05C3\u05BE]/.test(n.data)) N.push(n);
+  N.forEach(t => { const f = document.createDocumentFragment(); t.data.split(/([\u05C3\u05BE])/).forEach(x => { if (!x) return; if (x === "\u05C3" || x === "\u05BE") { const s = document.createElement("span"); s.className = "spL"; s.textContent = x; f.appendChild(s); } else f.appendChild(document.createTextNode(x)); }); t.replaceWith(f); });
 }
 
 function rendre() {
