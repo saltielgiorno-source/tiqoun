@@ -1233,7 +1233,10 @@ let RACHI = null;
 (async () => { for (const n of [1, 2]) { try { const r = await fetch(`trad/rachi_${n}.json`); if (!r.ok) continue; const j = await r.json();   // 14/12 : un fichier par livre (Béréchit ; Chémot depuis Chémot et Waéra)
   if (!RACHI) RACHI = j; else { Object.assign(RACHI.g, j.g); for (const k in j.m) RACHI.m[k] = (RACHI.m[k] || []).concat(j.m[k]); } } catch (e) {} } })();
 const rachiZ = el("div", "rachi"); bulle.appendChild(rachiZ);
-function rSur(t) { return aEsc(t || "").replace(/&lt;(\/?)b&gt;/g, "<$1b>").replace(/\s*¶\s*/g, "<br>"); }
+const RE_HEBR = /[\u05D0-\u05EA\uFB1D-\uFB4F][\u0591-\u05C7\u05D0-\u05EA\uFB1D-\uFB4F\u05F3\u05F4"']*(?:(?:[\s\u05BE]|,\s)+[\u05D0-\u05EA\uFB1D-\uFB4F][\u0591-\u05C7\u05D0-\u05EA\uFB1D-\uFB4F\u05F3\u05F4"']*)*/g;
+function rSur(t) { let s = aEsc(t || "").replace(/&lt;(\/?)b&gt;/g, "<$1b>").replace(/\s*¶\s*/g, "<br>");
+  if (langue !== "he") s = s.replace(RE_HEBR, m => `<bdi dir="rtl"${m.length <= 40 ? ' style="white-space:nowrap"' : ""}>${m}</bdi>`);   // 14/12 : hébreu isolé dans une phrase en autre langue
+  return s; }
 function rachiSouligner(cles) { document.querySelectorAll(".rachiMot").forEach(e => e.classList.remove("rachiMot"));
   const W = new Set(); cles.forEach(c => RACHI.g[c].w.forEach(([f, r]) => W.add(f + "|" + r)));
   document.querySelectorAll(".page:not(.cachee) .tr").forEach(e => { if (W.has(e._t[0] + "|" + e._t[1])) e.classList.add("rachiMot"); }); }
