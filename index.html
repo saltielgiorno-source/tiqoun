@@ -40,6 +40,7 @@ header { position: sticky; top: 0; z-index: 2; background: var(--fond); border-b
 .rang { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 select, button { font: inherit; font-size: 14px; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--trait); background: var(--surface); color: var(--encre); }
 #bascule { font-weight: 600; }
+#riteBtn { font-family: "TiqounQere", serif; font-size: 17px; line-height: 1; min-width: 34px; }
 #info { font-size: 13px; color: var(--gris); }
 /* bandeau éclipsable et plein écran (demande de l'auteur, 17/11) */
 body.nu header { display: none; }
@@ -465,6 +466,7 @@ body.aidesOuv #sonBarre, body.aidesOuv #flott, body.demOuv #sonBarre, body.demOu
   </div>
   <div class="rang">
     <button id="bascule" type="button" data-t="lettres_seules"></button>
+    <button id="riteBtn" type="button"></button>
     <button id="aidesBtn" type="button" aria-haspopup="dialog">?</button>
     <button id="ouvrirReg" type="button" aria-haspopup="dialog" data-ta="reglages" data-tt="reglages"><svg viewBox="0 0 24 24"><path d="M19.06 10.57 L21.52 10.76 L21.52 13.24 L19.06 13.43 L18.00 15.98 L19.61 17.85 L17.85 19.61 L15.98 18.00 L13.43 19.06 L13.24 21.52 L10.76 21.52 L10.57 19.06 L8.02 18.00 L6.15 19.61 L4.39 17.85 L6.00 15.98 L4.94 13.43 L2.48 13.24 L2.48 10.76 L4.94 10.57 L6.00 8.02 L4.39 6.15 L6.15 4.39 L8.02 6.00 L10.57 4.94 L10.76 2.48 L13.24 2.48 L13.43 4.94 L15.98 6.00 L17.85 4.39 L19.61 6.15 L18.00 8.02 Z M15 12 A3 3 0 1 0 9 12 A3 3 0 1 0 15 12 Z" style="fill:currentColor;fill-rule:evenodd;stroke:none"/></svg></button>
   </div>
@@ -1200,6 +1202,7 @@ document.getElementById("precF").addEventListener("click", () => pas(-1)); docum
     if (e.clientY > innerHeight - ZONE && !document.body.classList.contains("pasVu")) { montrer(); e.stopPropagation(); e.preventDefault(); } }, true); })();
 document.getElementById("suiv").addEventListener("click", () => pas(1));
 document.getElementById("bascule").addEventListener("click", basculer);
+document.getElementById("riteBtn").addEventListener("click", () => choisirRite(rite === "sefarade" ? "ashkenaze" : "sefarade"));
 // traduction au toucher : bulle du mot, bandeau du verset
 const TRAD = {"v":{},"p":[]};
 const CLES_T = [], bulle = document.getElementById("bulle");
@@ -1311,12 +1314,21 @@ if (!RITES[rite]) rite = null; if (!rite || !RITES[rite].some(g => g[1].includes
 function radio(nom, val, txt, coche, f) { const lb = el("label"), i = el("input"); i.type = "radio"; i.name = nom; i.value = val; i.checked = coche;
   i.addEventListener("change", f); lb.append(i, document.createTextNode(" " + txt)); return lb; }
 function majRites() { const R = document.getElementById("choixRite"), D = document.getElementById("choixTrad"); R.textContent = ""; D.textContent = "";
-  Object.keys(RITES).forEach(r => R.appendChild(radio("rite", r, T("rite_" + r), r === rite, () => { rite = r; tradU = null;
-    try { localStorage.setItem("tiqoun-rite", r); localStorage.removeItem("tiqoun-tradition"); } catch (e) {} majRites(); majLecteurs(); { const y = scrollY; rendre(); scrollTo(0, y); } })));
+  Object.keys(RITES).forEach(r => R.appendChild(radio("rite", r, T("rite_" + r), r === rite, () => choisirRite(r))));
+  majRiteBtn();
   if (!rite) { D.appendChild(elt("p", "note", T("rite_choisir"))); return; }
   RITES[rite].forEach(([sg, ts]) => { if (sg) D.appendChild(elt("p", "sg", T(sg)));
     ts.forEach(t => D.appendChild(radio("trad", t, LG.trads[t] || TRADS[t] || t, t === tradU, () => { tradU = t;
-      try { localStorage.setItem("tiqoun-tradition", t); } catch (e) {} majLecteurs(); }))); }); }
+      try { localStorage.setItem("tiqoun-tradition", t); localStorage.setItem("tiqoun-tradition-" + rite, t); } catch (e) {} majLecteurs(); }))); }); }
+// 17/12 : changement de rite (Réglages ou bouton du bandeau) ; chaque rite garde sa tradition ; la police ne change pas (choix de l'auteur, 14 h 03)
+function choisirRite(r) { if (r === rite) return;
+  try { if (rite && tradU) localStorage.setItem("tiqoun-tradition-" + rite, tradU); } catch (e) {}
+  rite = r; tradU = null;
+  try { const t = localStorage.getItem("tiqoun-tradition-" + r); if (t && RITES[r].some(g => g[1].includes(t))) tradU = t;
+    localStorage.setItem("tiqoun-rite", r); if (tradU) localStorage.setItem("tiqoun-tradition", tradU); else localStorage.removeItem("tiqoun-tradition"); } catch (e) {}
+  majRites(); majLecteurs(); { const y = scrollY; rendre(); scrollTo(0, y); } }
+function majRiteBtn() { const b = document.getElementById("riteBtn"); if (!b) return; b.textContent = rite === "ashkenaze" ? "א" : rite === "sefarade" ? "ס" : rite === "yemenite" ? "ת" : "ס/א";
+  const t = rite ? T("rite_" + rite) : T("rite_choisir"); b.title = t; b.setAttribute("aria-label", t); }
 function majLecteurs() { sonSel.textContent = ""; const v = el("option", null, T("lecteur_choisir")); v.value = ""; sonSel.appendChild(v);
   const ordre = Object.keys(LECTEURS).filter(lec => !tradU || lec.split("_")[0] === tradU).sort((a, b) => nomLecteur(a).localeCompare(nomLecteur(b), langue));
   ordre.forEach(lec => { const ks = LECTEURS[lec], vu = ks.map(k => k.match(/montee-(\d+)/)[1]).join(", "), faible = ks.some(k => SON[k].faible);
@@ -1613,7 +1625,7 @@ function majBascule() { const B = document.getElementById("bascule"), ls = typeo
   const v = ls ? T("texte_ponctue") : T("lettres_seules"); B.setAttribute("aria-label", v); B.title = v; }
 { const R1 = document.querySelector("header .rang"), PB = document.getElementById("ouvrirChoix"), M = document.getElementById("montee");
   const g = document.createElement("span"); g.className = "grpPM"; R1.insertBefore(g, PB); g.append(PB, M);
-  R1.append(document.getElementById("bascule"), document.getElementById("ouvrirReg")); majBascule();
+  R1.append(document.getElementById("bascule"), document.getElementById("riteBtn"), document.getElementById("ouvrirReg")); majBascule();
   const mot = T("montee");
   const court = () => { const etroit = innerWidth < 440; M.querySelectorAll("option").forEach(o => { if (!o.dataset.l) o.dataset.l = o.textContent;
       o.textContent = etroit ? (o.dataset.l.replace(new RegExp(mot, "i"), "").replace(/\s+/g, " ").trim() || o.dataset.l) : o.dataset.l; }); };
