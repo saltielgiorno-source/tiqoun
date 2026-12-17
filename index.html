@@ -40,7 +40,7 @@ header { position: sticky; top: 0; z-index: 2; background: var(--fond); border-b
 .rang { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 select, button { font: inherit; font-size: 14px; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--trait); background: var(--surface); color: var(--encre); }
 #bascule { font-weight: 600; }
-#riteBtn { font-family: "TiqounQere", serif; font-size: 17px; line-height: 1; min-width: 34px; }
+#riteBtn { font-family: "TiqounQere", serif; font-size: 20px; line-height: 1; min-width: 34px; white-space: nowrap; padding: 0 5px; }
 #info { font-size: 13px; color: var(--gris); }
 /* bandeau éclipsable et plein écran (demande de l'auteur, 17/11) */
 body.nu header { display: none; }
@@ -1327,7 +1327,7 @@ function choisirRite(r) { if (r === rite) return;
   try { const t = localStorage.getItem("tiqoun-tradition-" + r); if (t && RITES[r].some(g => g[1].includes(t))) tradU = t;
     localStorage.setItem("tiqoun-rite", r); if (tradU) localStorage.setItem("tiqoun-tradition", tradU); else localStorage.removeItem("tiqoun-tradition"); } catch (e) {}
   majRites(); majLecteurs(); { const y = scrollY; rendre(); scrollTo(0, y); } }
-function majRiteBtn() { const b = document.getElementById("riteBtn"); if (!b) return; b.textContent = rite === "ashkenaze" ? "א" : rite === "sefarade" ? "ס" : rite === "yemenite" ? "ת" : "ס/א";
+function majRiteBtn() { const b = document.getElementById("riteBtn"); if (!b) return; const P = { ashkenaze: ["אש׳", "TiqounSeferAS"], sefarade: ["ספ׳", "TiqounStam"], yemenite: ["תימ׳", "TiqounStam"] }[rite] || ["ס/א", "TiqounQere"]; b.textContent = P[0]; b.style.fontFamily = '"' + P[1] + '", serif';
   const t = rite ? T("rite_" + rite) : T("rite_choisir"); b.title = t; b.setAttribute("aria-label", t); }
 function majLecteurs() { sonSel.textContent = ""; const v = el("option", null, T("lecteur_choisir")); v.value = ""; sonSel.appendChild(v);
   const ordre = Object.keys(LECTEURS).filter(lec => !tradU || lec.split("_")[0] === tradU).sort((a, b) => nomLecteur(a).localeCompare(nomLecteur(b), langue));
