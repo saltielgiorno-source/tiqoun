@@ -1327,7 +1327,7 @@ function choisirRite(r) { if (r === rite) return;
   try { const t = localStorage.getItem("tiqoun-tradition-" + r); if (t && RITES[r].some(g => g[1].includes(t))) tradU = t;
     localStorage.setItem("tiqoun-rite", r); if (tradU) localStorage.setItem("tiqoun-tradition", tradU); else localStorage.removeItem("tiqoun-tradition"); } catch (e) {}
   majRites(); majLecteurs(); { const y = scrollY; rendre(); scrollTo(0, y); } }
-function majRiteBtn() { const b = document.getElementById("riteBtn"); if (!b) return; const P = { ashkenaze: ["אש׳", "TiqounSeferAS"], sefarade: ["ספ׳", "TiqounStam"], yemenite: ["תימ׳", "TiqounStam"] }[rite] || ["ס/א", "TiqounQere"]; b.textContent = P[0]; b.style.fontFamily = '"' + P[1] + '", serif';
+function majRiteBtn() { const b = document.getElementById("riteBtn"); if (!b) return; const P = { ashkenaze: ["אש׳", "TiqounSeferAS"], sefarade: ["ספ׳", "TiqounStam"] }[rite] || ["ס/א", "TiqounQere"]; b.textContent = P[0]; b.style.fontFamily = '"' + P[1] + '", serif';
   const t = rite ? T("rite_" + rite) : T("rite_choisir"); b.title = t; b.setAttribute("aria-label", t); }
 function majLecteurs() { sonSel.textContent = ""; const v = el("option", null, T("lecteur_choisir")); v.value = ""; sonSel.appendChild(v);
   const ordre = Object.keys(LECTEURS).filter(lec => !tradU || lec.split("_")[0] === tradU).sort((a, b) => nomLecteur(a).localeCompare(nomLecteur(b), langue));
