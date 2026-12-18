@@ -90,6 +90,7 @@ body.nu header { display: none; }
 #bulle .rachi.ouvert .rZ { display: block; }
 #bulle .rG + .rG { margin-top: 9px; padding-top: 7px; border-top: 1px dashed #5a5048; }
 #bulle .rG .tete { font-weight: 600; }
+#bulle .rG .np { display: block; margin-top: 4px; font-size: .88em; font-style: italic; opacity: .85; }
 #bulle .rG .heb, #bulle .rG .hb { font-family: "TiqounQere", serif; font-size: 1.25em; direction: rtl; unicode-bidi: isolate; }
 #bulle .rG .hb { display: block; margin: 3px 0; line-height: 1.6; }
 #bulle .rG .bt { display: flex; gap: 6px; margin-top: 5px; }
@@ -1313,7 +1314,7 @@ function rachiSouligner(cles) { document.querySelectorAll(".rachiMot").forEach(e
 function rachiGlose(g) { const d = el("div", "rG"), L = langue;
   let h;
   if (L === "he") h = `<span class="hb"><b>${aEsc(g.t)}</b> ${rSur(g.he)}</span>`;
-  else if (L === "en") h = `<span>${rSur(g.en)}</span>`;
+  else if (L === "en") h = `<span>${rSur(g.en)}</span>` + (g.ne ? `<span class="np">${rSur(g.ne)}</span>` : "");   // 18/12 : note du projet (champ note_projet_en), en anglais seulement, sous le texte de l'édition
   else if (L === "fr") h = (g.t ? `<span class="heb tete">${aEsc(g.t)}</span><br>` : "") + `<span>${rSur(g.fr[1])}</span>`;   // 14/12 : plus de tête translittérée (auteur)
   else h = (g.t ? `<span class="heb tete">${aEsc(g.t)}</span><br>` : "") + `<span>${rSur(g[L] || g.fr[1])}</span>`;
   d.innerHTML = h; const bt = el("div", "bt"), heb = el("div", "hbz"), sf = el("div", "sfz");
