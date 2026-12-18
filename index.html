@@ -195,6 +195,11 @@ body.sinM.policeAS .page.ponctue { font-family: "TiqounSeferASS", "TiqounSeferAS
 .bandeM .mA { position: absolute; pointer-events: none; z-index: 1; }
 .bandeM .mA.bar { width: 0.045em; background: var(--montee, #3d5a73); border-radius: 0.05em; }
 .bandeM .mA.nom { font: 400 0.4em/1 "TiqounQere", serif; color: var(--fond, #fff); background: var(--montee, #3d5a73); padding: 0.14em 0.5em 0.18em; border-radius: 0.6em; white-space: nowrap; transform: translateX(50%); font-size: max(0.4em, 11px); }
+/* 18/12 (choix de l'auteur, QCM ellipse_confirm_1812, « Bon, à appliquer ») : pastille des montées en ellipse au filet fin, sans fond ni barre ; cadre teinté sur le mot qui porte le nom de la paracha */
+.bandeM .mA.bar { display: none; }
+.bandeM .mA.nom { background: transparent; color: var(--montee, #3d5a73); opacity: .85; border: 0.8px solid color-mix(in srgb, var(--montee, #3d5a73) 55%, transparent); border-radius: 50%; height: 1.35em; padding: 0.33em 0.7em 0; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+.nomPar { position: absolute; pointer-events: none; z-index: 0; box-sizing: border-box; border: 1.3px solid var(--montee, #3d5a73); background: color-mix(in srgb, var(--montee, #3d5a73) 13%, transparent); }
+
 .aVP { position: absolute; pointer-events: none; color: #8d867b; }
 .aVP svg { display: block; width: 100%; height: 100%; overflow: visible; }
 /* variante à l'essai (17/11, 13 h) : le numéro du verset où commence la montée, en couleur de montée, au lieu du petit point */
@@ -802,6 +807,20 @@ function ajuster() {
   etirerLignes();
   placerCoupes(); placerPasseq(); placerFilets(); poserAides();
 }
+// 18/12 (auteur, 5 h 41 et 5 h 58) : cadre à fond teinté sur le mot qui porte le nom de la paracha (table dressée le 18/12 : nom cherché dans les premiers mots de la paracha ; Waéra 6,3, Terouma 25,2, Tsav 6,2… dans le second verset) ; hors flux, de la bande de montée au bas de la ligne
+const NOM_PAR = {"0":[[0,["0,0"]]],"5":[[31,["0,2"]]],"11":[[9,["0,4","0,5"]]],"16":[[7,["0,0"]]],"22":[[10,["0,1","0,2"]]],"26":[[13,["0,1"]]],"30":[[17,["1,0"]]],"36":[[1,["0,0"]]],"41":[[28,["0,0"]]],"46":[[8,["0,1"]]],"52":[[10,["1,0"]]],"56":[[20,["0,6"]]],"60":[[5,["0,1"]]],"65":[[11,["0,4"]]],"70":[[22,["0,4"]]],"75":[[18,["0,0"]]],"80":[[23,["0,1"]]],"83":[[35,["0,1"]]],"88":[[11,["0,2"]]],"91":[[39,["0,0"]]],"96":[[8,["0,5","0,6"]]],"102":[[1,["1,0"]]],"107":[[2,["1,1"]]],"110":[[39,["0,0"]]],"116":[[2,["0,5"]]],"120":[[4,["0,1"]]],"123":[[36,["0,3"]]],"126":[[38,["0,0"]]],"130":[[28,["0,4","0,5"]]],"134":[[15,["0,4"]]],"136":[[39,["0,4"]]],"142":[[2,["0,4"]]],"144":[[17,["0,1"]]],"147":[[26,["0,4"]]],"153":[[37,["0,5"]]],"161":[[13,["0,2"]]],"167":[[0,["0,5"]]],"171":[[30,["0,1"]]],"176":[[5,["0,0"]]],"179":[[37,["1,1"]]],"184":[[5,["0,5"]]],"190":[[33,["0,4"]]],"195":[[13,["0,1"]]],"199":[[38,["0,1"]]],"204":[[24,["1,0"]]],"210":[[22,["0,1"]]],"216":[[1,["1,0"]]],"222":[[7,["1,0"]]],"226":[[31,["1,0","1,1"]]],"231":[[34,["0,1","0,2"]]],"237":[[15,["0,1"]]],"239":[[18,["0,0"]]],"241":[[7,["0,0"]]],"243":[[14,["0,0","0,1"]]]};
+function placerNomPar() {
+  page.querySelectorAll(".nomPar").forEach(e => e.remove());
+  const T = NOM_PAR[col]; if (!T) return;
+  const cs = pageP.querySelectorAll(".corps");
+  T.forEach(([l, ks]) => { const corps = cs[l]; if (!corps || !corps._w) return; const ligne = corps.parentElement, ws = ks.map(k => corps._w[k]).filter(Boolean); if (!ws.length) return;
+    const rs = ws.map(w => { const rr = document.createRange(); rr.selectNodeContents(w); return rr.getBoundingClientRect(); }).filter(r => r.width); if (!rs.length) return;
+    const fs = parseFloat(getComputedStyle(corps).fontSize), rl = ligne.getBoundingClientRect(), B = ligne.previousElementSibling;
+    const haut = (B && B.classList.contains("bandeM") ? B.getBoundingClientRect().bottom : rl.top) - 0.08 * fs, bas = rl.bottom - 0.12 * fs;
+    const g = Math.min(...rs.map(r => r.left)) - 0.12 * fs, d = Math.max(...rs.map(r => r.right)) + 0.12 * fs;
+    if (getComputedStyle(ligne).position === "static") ligne.style.position = "relative";
+    const e = el("span", "nomPar"); Object.assign(e.style, { left: (g - rl.left) + "px", width: (d - g) + "px", top: (haut - rl.top) + "px", height: (bas - haut) + "px" }); ligne.appendChild(e); });
+}
 // triangle de la bande de montée : au-dessus du début du mot où la montée commence (côté droit, écriture de droite à gauche)
 function placerFilets() {   // 14/12 (auteur, 10 h 34) : marque A ; le trait se pose dans le blanc qui précède le numéro du verset
   page.querySelectorAll(".page.ponctue .bandeM").forEach(B => {
@@ -813,6 +832,7 @@ function placerFilets() {   // 14/12 (auteur, 10 h 34) : marque A ; le trait se 
       const x = rb.right - Math.max(r.right, rn ? rn.right : 0) - 0.16 * fs;
       const b = el("span", "mA bar"); Object.assign(b.style, { right: x + "px", top: (0.5 * fs) + "px", height: Math.max(0, L.bottom - rb.top - 0.95 * fs) + "px" }); B.appendChild(b);
       const n = el("span", "mA nom", noms[i] || noms[0]); Object.assign(n.style, { right: (x + 0.0225 * fs) + "px", top: (0.12 * fs) + "px" }); B.appendChild(n); }); });
+  placerNomPar();
 }
 // ---- aides à la lecture de Béréchit (23/11/2026). Décisions de l'auteur : repère unique dans la gouttière (10 h 07) ; bulle, hébreu en
 // TiqounQere à 1,2 fois le corps (10 h 24) ; lettres agrandies 120 % en hauteur (12 h 06) ; mots en petit 90 % (11 h 23) ; fond gris continu,
