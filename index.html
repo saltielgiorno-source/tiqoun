@@ -711,7 +711,7 @@ function construire(cible, lettres) {
     remplir(corps, l, lettres);
     const dms = dmDe(l);
     if (dms && dms.length) {   // repère de montée (décision de l'auteur, 17/11, 14 h 34) : nom en toutes lettres sur un filet entre deux lignes, dans les deux vues (même hauteur), visible dans la seule vue ponctuée
-      const B = el("div", "bandeM" + (lettres ? " vide" : "")); B.appendChild(elt("i", null, dms.map(d => NOMS_M[d[2]] || d[2]).join(" · "))); B._dms = dms; B._ligne = ligne; cible.appendChild(B); }
+      const B = el("div", "bandeM" + (lettres ? " vide" : "")); B.appendChild(elt("i", null, dms.map(d => (lecture !== "semaine" && !speciale() ? NOMS_S : NOMS_M)[d[2]] || d[2]).join(" · "))); B._dms = dms; B._ligne = ligne; cible.appendChild(B); }
     if ((lecture === "semaine" || (speciale() && speciale().seg)) && !corps._vis) ligne.classList.add("hors");
     if (l._tr) { const k0 = Object.values(l._tr).find(t => t[1] === 0); if (k0) marge.addEventListener("click", (e) => { e.stopPropagation(); if (tradOn) ouvrirBandeau(k0[0], -1); }); }
     cible.appendChild(ligne);
@@ -1019,6 +1019,8 @@ addEventListener("scroll", fermerBulleA, { passive: true });
     try { localStorage.setItem("tiqoun-aides", JSON.stringify(aReg)); } catch (e) {} maj(); const y = scrollY; rendre(); scrollTo(0, y); }); });
   maj(); }
 const NOMS_M = { "1": "כהן", "2": "לוי", "3": "ישראל", "4": "רביעי", "5": "חמישי", "6": "שישי", "7": "שביעי", "8": "שמיני", "M": "מפטיר" };
+// 18/12 (décision de l'auteur, « oui », 5 h 38) : montées du shabbat nommées comme dans ses tiqounim (Simanim, Ish Matsliaḥ) : שני, שלישי, ששי ; semaine et fêtes inchangées
+const NOMS_S = Object.assign({}, NOMS_M, { "2": "שני", "3": "שלישי", "6": "ששי" });
 // numéros de chapitres et de versets en lettres hébraïques (décision de l'auteur, 17/11, 14 h 34) ; 15 = טו, 16 = טז
 function hebN(n) { const C = [[400,"ת"],[300,"ש"],[200,"ר"],[100,"ק"],[90,"צ"],[80,"פ"],[70,"ע"],[60,"ס"],[50,"נ"],[40,"מ"],[30,"ל"],[20,"כ"],[10,"י"],[9,"ט"],[8,"ח"],[7,"ז"],[6,"ו"],[5,"ה"],[4,"ד"],[3,"ג"],[2,"ב"],[1,"א"]];
   let s = ""; for (const [v, l] of C) { if (n === 15) { s += "טו"; n = 0; } if (n === 16) { s += "טז"; n = 0; } while (n >= v) { s += l; n -= v; } } return s; }
