@@ -271,6 +271,9 @@ label.fichier input { display: none; }
 .aCouche.cachee { visibility: hidden; }
 .aCouche > * { position: absolute; }
 .aBande { background: var(--bande-semblables); border-radius: 0.12em; }
+/* 18/12 (auteur, 10 h 51, QCM repere_djerba_1812 : « fond pâle bien distinct du gris et tujours étoile en marge ») : fond ambré sous le mot lu selon l'usage de Djerba, vue ponctuée, rite séfarade */
+.aDj { background: rgba(204,137,20,.15); border-radius: 0.12em; }
+:root.fond-sombre .aDj { background: rgba(244,184,61,.22); }
 .aRf { position: absolute; background: var(--encre); opacity: .38; border-radius: 1px; pointer-events: none; }
 .aEmp { position: absolute; pointer-events: none; }
 .aTrMot, .aTrMot * { color: transparent !important; }
@@ -974,6 +977,10 @@ function poserAides() { const [PF, PD, LF, LD] = aCouches(); fermerBulleA(); aMo
             d.innerHTML = '<svg viewBox="0 0 10 8" preserveAspectRatio="none"><polyline points="0.6,0.6 5,7.4 9.4,0.6" fill="none" stroke="currentColor" stroke-width="1.3" vector-effect="non-scaling-stroke" style="stroke-width:' + Math.max(1, 60 * u).toFixed(2) + 'px"/></svg>';
             Object.assign(d.style, { left: (g0 + (iw - wv) / 2 - fr.left) + "px", width: wv + "px", top: (y0 - m.actualBoundingBoxAscent - 110 * u - hv - fr.top) + "px", height: hv + "px" }); cD.appendChild(d); }
         } catch (e) { console.warn("aide", x, e); } });
+      if (v === "P" && aOn("n")) A.n.forEach(n => { if (n.s !== "djerba" || !nVu(n)) return;   // 18/12 : fond pâle sous le mot de Djerba (hors flux, couche de fond) ; l'étoile de la gouttière reste
+        (n.k || []).map(W).filter(Boolean).forEach(w => { const rr = document.createRange(); rr.selectNodeContents(w); const R = rr.getBoundingClientRect(); if (!R.width) return;
+          const fs = parseFloat(getComputedStyle(w).fontSize), y0 = aBase(w), d = el("div", "aDj");
+          Object.assign(d.style, { left: (R.left - 0.08 * fs - fr.left) + "px", top: (y0 - 0.95 * fs - fr.top) + "px", width: (R.width + 0.16 * fs) + "px", height: (1.5 * fs) + "px" }); cF.appendChild(d); }); });
       if (aOn("n") && ((v === "L" && A.nb) || (v === "P" && A.n.some(nVu)))) {   // repère de la ligne, dans la gouttière : le nombre (Béréchit 5, vue des lettres seules) ; les signes ✻ = ≠ (vue ponctuée)
         const g = L.querySelector(".gout").getBoundingClientRect(), r = L.getBoundingClientRect(), fs = parseFloat(getComputedStyle(L).fontSize);
         if (v === "L") { const d = el("div", "aNb"); d.textContent = A.nb; d.style.left = (g.left + g.width / 2 - fr.left) + "px"; d.style.top = (r.top + r.height / 2 - fr.top) + "px";
