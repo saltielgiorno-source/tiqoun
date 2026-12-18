@@ -1020,7 +1020,8 @@ addEventListener("scroll", fermerBulleA, { passive: true });
   maj(); }
 const NOMS_M = { "1": "כהן", "2": "לוי", "3": "ישראל", "4": "רביעי", "5": "חמישי", "6": "שישי", "7": "שביעי", "8": "שמיני", "M": "מפטיר" };
 // 18/12 (décision de l'auteur, « oui », 5 h 38) : montées du shabbat nommées comme dans ses tiqounim (Simanim, Ish Matsliaḥ) : שני, שלישי, ששי ; semaine et fêtes inchangées
-const NOMS_S = Object.assign({}, NOMS_M, { "2": "שני", "3": "שלישי", "6": "ששי" });
+// 18/12, 5 h 59 (demande de l'auteur : « tu peux ajouter aussi rishon ») : 1 ראשון au shabbat
+const NOMS_S = Object.assign({}, NOMS_M, { "1": "ראשון", "2": "שני", "3": "שלישי", "6": "ששי" });
 // numéros de chapitres et de versets en lettres hébraïques (décision de l'auteur, 17/11, 14 h 34) ; 15 = טו, 16 = טז
 function hebN(n) { const C = [[400,"ת"],[300,"ש"],[200,"ר"],[100,"ק"],[90,"צ"],[80,"פ"],[70,"ע"],[60,"ס"],[50,"נ"],[40,"מ"],[30,"ל"],[20,"כ"],[10,"י"],[9,"ט"],[8,"ח"],[7,"ז"],[6,"ו"],[5,"ה"],[4,"ד"],[3,"ג"],[2,"ב"],[1,"א"]];
   let s = ""; for (const [v, l] of C) { if (n === 15) { s += "טו"; n = 0; } if (n === 16) { s += "טז"; n = 0; } while (n >= v) { s += l; n -= v; } } return s; }
