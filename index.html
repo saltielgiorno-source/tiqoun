@@ -1301,7 +1301,7 @@ function placerBulle() { const w = motT; if (!w) return;
 // 23/11 : Rachi (toute la Genèse depuis le 14/12), replié dans la bulle ; « Hébreu » déplie l'original ; « Pourquoi ? » ouvre le Sifté Ḥakhamim.
 // Données provisoires du chantier « Traduction et aides » (rachi/rachi_1.json, construit par scripts/rachi_page.py).
 let RACHI = null;
-(async () => { for (const n of [1, 2, 3]) { try { const r = await fetch(`trad/rachi_${n}.json`); if (!r.ok) continue; const j = await r.json();   // 14/12 : un fichier par livre (Béréchit ; Chémot depuis Chémot et Waéra ; Wayiqra depuis le 18/12)
+(async () => { for (const n of [1, 2, 3, 4]) { try { const r = await fetch(`trad/rachi_${n}.json`); if (!r.ok) continue; const j = await r.json();   // 14/12 : un fichier par livre (Béréchit ; Chémot depuis Chémot et Waéra ; Wayiqra depuis le 18/12)
   if (!RACHI) RACHI = j; else { Object.assign(RACHI.g, j.g); for (const k in j.m) RACHI.m[k] = (RACHI.m[k] || []).concat(j.m[k]); } } catch (e) {} } })();
 const rachiZ = el("div", "rachi"); bulle.appendChild(rachiZ);
 const RE_HEBR = /[\u05D0-\u05EA\uFB1D-\uFB4F][\u0591-\u05C7\u05D0-\u05EA\uFB1D-\uFB4F\u05F3\u05F4"']*(?:(?:[\s\u05BE]|,\s)+[\u05D0-\u05EA\uFB1D-\uFB4F][\u0591-\u05C7\u05D0-\u05EA\uFB1D-\uFB4F\u05F3\u05F4"']*)*/g;
